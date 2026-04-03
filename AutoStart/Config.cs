@@ -20,28 +20,44 @@ namespace AutoStart
         public string WorkingDirectory { get;  set; } = ".";
     }
 
+    public class CommandGroup
+    {
+        public string Name { get; set; } = "Default";
+        public required List<Command> Commands { get; set; }
+        
+    }
+
     public class Config
     {
-        public required List<Command> Commands { get; set; }
         public int Interval { get;  set; } = 1000;
         public int RestartDelay { get;  set; } = 10000;
+
+        public required List<CommandGroup> Group { get; set; }
 
         public static Config Load()
         {
             if(File.Exists("config.json") == false)
             {
-                Config config = new Config()
+                Config config = new()
                 {
-                    Commands =
+                    Group =
                     [
-                        new Command()
+                        new CommandGroup()
                         {
-                            Name = "Example",
-                            Exec = "notepad.exe",
-                            Arguments = "",
-                            AutoStart = true,
-                            Delay = 0,
-                            RestartDelay = 0
+                            Commands =
+                            [
+                                new Command()
+                                {
+                                    Name = "Example",
+                                    Exec = "notepad.exe",
+                                    Arguments = "",
+                                    AutoStart = true,
+                                    Delay = 0,
+                                    RestartDelay = 0,
+                                    Pid = 0,
+                                    WorkingDirectory = "."
+                                }
+                            ]
                         }
                     ],
                     Interval = 1000
@@ -51,7 +67,7 @@ namespace AutoStart
             var json = File.ReadAllText("config.json");
             return System.Text.Json.JsonSerializer.Deserialize<Config>(json) ?? new Config()
             {
-                Commands = new List<Command>()
+                Group = new List<CommandGroup>()
             };
         }
 

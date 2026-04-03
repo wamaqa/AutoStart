@@ -19,7 +19,7 @@ namespace AutoStart
             if (process != null)
             {
                 command.Pid = process.Id;
-                process?.Exited += (sender, e) =>
+                process.Exited += (sender, e) =>
                 {
                     Console.WriteLine($"{command.Exec} is exit, args:{command.Arguments}, pid : {command.Pid}");
                     command.Pid = 0;
@@ -36,6 +36,21 @@ namespace AutoStart
             try
             {
                 Process process = Process.GetProcessById(command.Pid);
+                process?.Kill(true);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Failed to stop process: " + ex.Message);
+                return false;
+            }
+        }
+
+        public bool StopProcess(int pid)
+        {
+            try
+            {
+                Process process = Process.GetProcessById(pid);
                 process?.Kill(true);
                 return true;
             }
@@ -73,6 +88,17 @@ namespace AutoStart
             }
         }
 
-
+        internal static string GetArgString(Process process)
+        {
+            string args = process?.StartInfo?.Arguments ?? "";
+            if (process?.StartInfo?.ArgumentList?.Count > 0)
+            {
+                foreach (var arg in process.StartInfo.ArgumentList)
+                {
+                    args += " " + arg;
+                }
+            }
+            return args;
+        }
     }
 }

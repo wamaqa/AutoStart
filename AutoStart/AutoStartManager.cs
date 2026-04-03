@@ -18,8 +18,8 @@ namespace AutoStart
                     config.Interval = 1000;
                 }
                 Console.WriteLine("StartMonitoring...");
-                Console.WriteLine($"guard cmd sum:{config.Commands.Count}");
-                foreach (var item in config.Commands)
+                Console.WriteLine($"guard cmd sum:{config.Group.Sum(x=>x.Commands.Count)}");
+                foreach (var item in config.Group.SelectMany(x=>x.Commands))
                 {
                     if (item.Delay > 0)
                         Thread.Sleep(item.Delay);
@@ -42,7 +42,7 @@ namespace AutoStart
 
             while (true) { 
                 Config config = Config.Load();
-                foreach (var item in config.Commands)
+                foreach (var item in config.Group.SelectMany(x => x.Commands))
                 {
                     if (item.Delay > 0)
                         Thread.Sleep(item.Delay);
