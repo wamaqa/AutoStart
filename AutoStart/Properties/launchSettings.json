@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "AutoStart": {
+      "commandName": "Project",
+      "commandLineArgs": "kill name"
+    }
+  }
+}

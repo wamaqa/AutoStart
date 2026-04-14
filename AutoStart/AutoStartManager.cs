@@ -26,15 +26,19 @@ namespace AutoStart
                     if (item.AutoStart && !m_processManager.IsRunning(item))
                     {
                         m_processManager.StartProcess(item);
+                        config.IsUpdate = true;
                         Console.WriteLine($"{item.Name} {item.Exec} {item.Arguments} is run pid = {item.Pid}");
                     }
                     else if (!item.AutoStart)
                     {
-                        m_processManager.StopProcess(item);
+                        if(m_processManager.StopProcess(item))
+                            config.IsUpdate = true;
+
                         Console.WriteLine($"{item.Name} {item.Exec} {item.Arguments} is stop pid = {item.Pid}");
                     }
                 }
-                Config.Save(config);
+                if (config.IsUpdate)
+                    Config.Save(config);
             
                 Thread.Sleep(config.Interval);
             }
@@ -59,17 +63,20 @@ namespace AutoStart
                                 Thread.Sleep(config.RestartDelay);
                             }
                             m_processManager.StartProcess(item);
+                            config.IsUpdate = true;
                             Console.WriteLine($"{item.Name} {item.Exec} {item.Arguments} is restart pid = {item.Pid}");
                         }
                     }
                     else
                     {
-                        m_processManager.StopProcess(item);
+                        if (m_processManager.StopProcess(item))
+                            config.IsUpdate = true;
                         Console.WriteLine($"{item.Name} {item.Exec} {item.Arguments} is stop pid = {item.Pid}");
                     }
 
                 }
-                Config.Save(config);
+                if (config.IsUpdate)
+                    Config.Save(config);
                 Thread.Sleep(config.Interval);
             }
         }

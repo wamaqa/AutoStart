@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace AutoStart
 {
@@ -29,6 +30,13 @@ namespace AutoStart
 
     public class Config
     {
+        [JsonIgnore]
+        public bool IsUpdate { get; set; } = false;
+
+        private static System.Text.Json.JsonSerializerOptions _jsonSerializerOptions = new()
+        {
+            WriteIndented = true
+        };
         public int Interval { get;  set; } = 1000;
         public int RestartDelay { get;  set; } = 10000;
 
@@ -67,16 +75,18 @@ namespace AutoStart
             var json = File.ReadAllText("config.json");
             return System.Text.Json.JsonSerializer.Deserialize<Config>(json) ?? new Config()
             {
-                Group = new List<CommandGroup>()
+                Group = []
             };
         }
 
         public static void Save(Config config)
         {
-            var json = System.Text.Json.JsonSerializer.Serialize(config, new System.Text.Json.JsonSerializerOptions()
+            var json = System.Text.Json.JsonSerializer.Serialize(config, _jsonSerializerOptions);
+            if(string.IsNullOrWhiteSpace(json))
             {
-                WriteIndented = true
-            });
+                Console.WriteLine($"save is error json is null or white space ");
+                return;
+            }
             File.WriteAllText("config.json", json);
         }
     }
